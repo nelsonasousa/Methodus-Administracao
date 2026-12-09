@@ -165,14 +165,6 @@ export class DadosAdministracao {
     return l.length > 0;
   }
 
-  async existeCnpj(aplicativo: Aplicativo, cnpj: string, excetoId: number | null): Promise<boolean> {
-    const [l] = await this.pool.query<RowDataPacket[]>(
-      "SELECT 1 FROM empresas WHERE aplicativo = ? AND cnpj = ? AND id <> ?",
-      [aplicativo, cnpj, excetoId ?? 0],
-    );
-    return l.length > 0;
-  }
-
   async inserirEmpresa(e: NovaEmpresa, ex: Executor = this.pool): Promise<number> {
     const [r] = await ex.query<ResultSetHeader>(
       `INSERT INTO empresas (aplicativo, forma, codigo, razao, cnpj, situacao, limite_computadores, plano, valor_centavos,

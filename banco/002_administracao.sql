@@ -44,7 +44,7 @@ CREATE TABLE IF NOT EXISTS empresas (
   forma                VARCHAR(10)  NOT NULL,      -- instalado, web
   codigo               VARCHAR(20)  NOT NULL,      -- definido na criação e nunca alterado (RN-H15-05)
   razao                VARCHAR(120) NOT NULL,
-  cnpj                 VARCHAR(14)  NOT NULL,      -- numérico ou alfanumérico, sem pontuação
+  cnpj                 VARCHAR(14)  NOT NULL,      -- numérico ou alfanumérico, sem pontuação; pode repetir (09/12/2026)
   situacao             VARCHAR(12)  NOT NULL DEFAULT 'implantacao', -- implantacao, ativa, bloqueada
   motivo_bloqueio      VARCHAR(200) NULL,
   bloqueio_por_atraso  TINYINT(1)   NOT NULL DEFAULT 0,
@@ -57,7 +57,7 @@ CREATE TABLE IF NOT EXISTS empresas (
   atualizada_em        DATETIME     NOT NULL,      -- UTC
   PRIMARY KEY (id),
   UNIQUE KEY uq_empresas_codigo (aplicativo, codigo),
-  UNIQUE KEY uq_empresas_cnpj (aplicativo, cnpj),
+  KEY ix_empresas_cnpj (cnpj),
   KEY ix_empresas_situacao (situacao),
   CONSTRAINT ck_empresas_aplicativo CHECK (aplicativo IN ('factoring','gerente','templos')),
   CONSTRAINT ck_empresas_forma CHECK (forma IN ('instalado','web')),
@@ -66,6 +66,11 @@ CREATE TABLE IF NOT EXISTS empresas (
   CONSTRAINT ck_empresas_valor CHECK (valor_centavos > 0),
   CONSTRAINT ck_empresas_limite CHECK (limite_computadores BETWEEN 1 AND 999)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 09/12/2026: o mesmo CNPJ pode estar em mais de uma empresa (por exemplo, dois bancos de dados);
+-- só o código é único em cada aplicativo. Para os bancos criados antes desta data:
+ALTER TABLE empresas DROP INDEX IF EXISTS uq_empresas_cnpj;
+CREATE INDEX IF NOT EXISTS ix_empresas_cnpj ON empresas (cnpj);
 
 -- 4. Pagamentos registrados.
 CREATE TABLE IF NOT EXISTS empresas_pagamentos (

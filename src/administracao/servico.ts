@@ -137,8 +137,8 @@ export class ServicoAdministracao {
     if (!codigoValido(codigo)) p.push("Informe um código com 3 a 20 letras ou números.");
     else if (APLICATIVOS.includes(aplicativo) && (await this.dados.existeCodigo(aplicativo, codigo))) p.push("Já existe uma empresa com esse código neste aplicativo.");
     if (razao.length < 3) p.push("Informe a razão social.");
+    // O CNPJ pode repetir (a mesma empresa com dois bancos de dados); só o código é único (09/12/2026).
     if (!cnpjValido(cnpj)) p.push("Confira o CNPJ: ele não é válido.");
-    else if (APLICATIVOS.includes(aplicativo) && (await this.dados.existeCnpj(aplicativo, cnpj, null))) p.push("Esse CNPJ já está cadastrado neste aplicativo.");
     if (limite === null || limite < 1 || limite > 999) p.push("Informe de 1 a 999 computadores.");
     if (valor === null || valor <= 0) p.push("Informe o valor, por exemplo 350,00.");
     if (plano === "mensal" && (dia === null || dia < 1 || dia > 28)) p.push("O dia de vencimento deve ser de 1 a 28.");
@@ -181,7 +181,6 @@ export class ServicoAdministracao {
     if (!PLANOS.includes(plano)) p.push("Escolha o plano.");
     if (razao.length < 3) p.push("Informe a razão social.");
     if (!cnpjValido(cnpj)) p.push("Confira o CNPJ: ele não é válido.");
-    else if (await this.dados.existeCnpj(e.aplicativo, cnpj, e.id)) p.push("Esse CNPJ já está cadastrado neste aplicativo.");
     if (limite === null || limite < 1 || limite > 999) p.push("Informe de 1 a 999 computadores.");
     else if (limite < e.emUso) p.push(`A empresa já tem ${e.emUso} computadores ativados. Libere computadores antes de reduzir o limite.`);
     if (valor === null || valor <= 0) p.push("Informe o valor, por exemplo 350,00.");

@@ -160,7 +160,24 @@ describe.skipIf(!configTeste || !process.env["CHAVE_CONEXOES_TEMPLOS"])("Adminis
     const rep = await agente.post(api("/empresas")).send({
       aplicativo: "templos", forma: "web", codigo: "IGR01", razao: "Outra Igreja", cnpj: "11222333000181", limiteComputadores: 1, plano: "mensal", valorCentavos: 100, diaVencimento: 1,
     });
-    expect(rep.body.erros).toEqual(expect.arrayContaining(["Já existe uma empresa com esse código neste aplicativo.", "Esse CNPJ já está cadastrado neste aplicativo."]));
+    expect(rep.status).toBe(400);
+    expect(rep.body.erros).toEqual(["Já existe uma empresa com esse código neste aplicativo."]);
+  });
+
+  it("o mesmo CNPJ pode estar em outra empresa; só o código é único", async () => {
+    const r = await agente.post(api("/empresas")).send({
+      aplicativo: "templos", forma: "web", codigo: "IGR02", razao: "Igreja Fictícia Um (segundo banco)", cnpj: "11222333000181", limiteComputadores: 1, plano: "mensal", valorCentavos: 100, diaVencimento: 1,
+    });
+    expect(r.status).toBe(201);
+    expect(r.body.empresa).toMatchObject({ codigo: "IGR02", cnpj: "11222333000181" });
+    const ed = await agente.put(api(`/empresas/${ids["gerente"]}`)).send({
+      razao: "Empresa Fictícia Um", cnpj: "11222333000181", limiteComputadores: 2, plano: "anual", valorCentavos: 120000, vencimentoAnual: "2027-01-15",
+    });
+    expect(ed.status).toBe(200);
+    expect(ed.body.empresa.cnpj).toBe("11222333000181");
+    await agente.put(api(`/empresas/${ids["gerente"]}`)).send({
+      razao: "Empresa Fictícia Um", cnpj: "11444777000161", limiteComputadores: 2, plano: "anual", valorCentavos: 120000, vencimentoAnual: "2027-01-15",
+    });
   });
 
   it("ativa o aplicativo web só com a conexão cifrada gravada", async () => {
@@ -175,7 +192,7 @@ describe.skipIf(!configTeste || !process.env["CHAVE_CONEXOES_TEMPLOS"])("Adminis
     const a = await agente.post(api(`/empresas/${id}/ativar`)).send({});
     expect(a.body.empresa.situacao).toBe("ativa");
     const [v] = await pool.query<RowDataPacket[]>("SELECT codigo, situacao FROM vw_templos_igrejas");
-    expect(v).toEqual([expect.objectContaining({ codigo: "IGR01", situacao: "ativa" })]);
+    expect(v.find((x) => x["codigo"] === "IGR01")).toEqual(expect.objectContaining({ codigo: "IGR01", situacao: "ativa" }));
   });
 
   it("troca de plano: primeiro vencimento no dia 1º do mês seguinte", async () => {

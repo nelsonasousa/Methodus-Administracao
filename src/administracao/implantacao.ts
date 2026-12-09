@@ -96,8 +96,8 @@ export function gerarSqlImplantacao(bruto: DadosImplantacao, chaveTemplos: Buffe
     "-- 2. Igreja do Templos (aplicativo web)",
     `INSERT IGNORE INTO empresas (aplicativo, forma, codigo, razao, cnpj, situacao, limite_computadores, plano, valor_centavos, dia_vencimento, proximo_vencimento, criada_em, atualizada_em) VALUES ('templos', 'web', ${e(i.codigo)}, ${e(i.razao)}, ${e(i.cnpj)}, 'implantacao', 1, ${e(i.plano)}, ${i.valorCentavos}, ${i.plano === "mensal" ? i.diaVencimento : "NULL"}, ${e(proximo)}, ${e(hoje)}, UTC_TIMESTAMP());`,
     `SET @empresa := (SELECT id FROM empresas WHERE aplicativo = 'templos' AND codigo = ${e(i.codigo)});`,
-    // Se o CNPJ já estiver em outra igreja do Templos, o INSERT IGNORE não cria nada e @empresa fica nulo:
-    // a conexão abaixo falha (empresa_id NOT NULL) e o phpMyAdmin mostra o erro, em vez de gravar no lugar errado.
+    // O código é único no Templos: se a igreja já existir (importação repetida), o INSERT IGNORE não cria outra
+    // e @empresa aponta para ela, o que só troca a conexão. O CNPJ pode repetir em outra igreja (09/12/2026).
     `INSERT INTO admin_registros (momento, usuario, empresa_id, acao, texto, ip) SELECT UTC_TIMESTAMP(), ${e(u)}, @empresa, 'criar', ${e(textoCriar)}, NULL FROM DUAL WHERE @empresa IS NOT NULL AND ${naoRegistrado("criar")};`,
     "",
     "-- 3. Conexão com o banco da igreja (cifrada; nunca registrada em texto)",

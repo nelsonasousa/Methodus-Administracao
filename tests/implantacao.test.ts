@@ -116,10 +116,11 @@ describe.skipIf(!configTeste)("Primeiros cadastros: importação no banco local 
     expect(await q("SELECT codigo, situacao FROM empresas ORDER BY codigo")).toEqual([{ codigo: "TESTEA", situacao: "ativa" }, { codigo: "TESTEB", situacao: "implantacao" }]);
   });
 
-  it("CNPJ já usado por outra igreja do Templos: a importação para com erro, sem gravar a conexão em outra igreja", async () => {
-    const antes = await q("SELECT empresa_id, HEX(conexao_cifrada) AS c FROM empresas_conexao ORDER BY empresa_id");
-    await expect(importar(gerarSqlImplantacao(dados((d) => { d.igreja.codigo = "TESTEC"; }), CHAVE, AGORA))).rejects.toThrow();
-    expect(await q("SELECT COUNT(*) AS n FROM empresas WHERE codigo = 'TESTEC'")).toEqual([{ n: 0 }]);
-    expect(await q("SELECT empresa_id, HEX(conexao_cifrada) AS c FROM empresas_conexao ORDER BY empresa_id")).toEqual(antes);
+  it("o mesmo CNPJ em outra igreja do Templos (outro banco): cria a igreja com a conexão dela, sem mexer na outra", async () => {
+    const antes = await q("SELECT c.empresa_id, HEX(c.conexao_cifrada) AS c FROM empresas_conexao c JOIN empresas e ON e.id = c.empresa_id WHERE e.codigo = 'TESTEA'");
+    await importar(gerarSqlImplantacao(dados((d) => { d.igreja.codigo = "TESTEC"; }), CHAVE, AGORA));
+    expect(await q("SELECT codigo, cnpj FROM empresas WHERE cnpj = '11222333000181' ORDER BY codigo")).toEqual([{ codigo: "TESTEA", cnpj: "11222333000181" }, { codigo: "TESTEC", cnpj: "11222333000181" }]);
+    expect(await q("SELECT COUNT(*) AS n FROM empresas_conexao c JOIN empresas e ON e.id = c.empresa_id WHERE e.codigo = 'TESTEC'")).toEqual([{ n: 1 }]);
+    expect(await q("SELECT c.empresa_id, HEX(c.conexao_cifrada) AS c FROM empresas_conexao c JOIN empresas e ON e.id = c.empresa_id WHERE e.codigo = 'TESTEA'")).toEqual(antes);
   });
 });

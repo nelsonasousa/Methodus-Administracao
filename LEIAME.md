@@ -116,7 +116,7 @@ Enquanto as telas da Administração não estavam publicadas, o primeiro usuári
 3. O arquivo fica em `~/.methodus-local/exportacoes/administracao-implantacao-<codigo>.sql`. Importe no phpMyAdmin do banco da Administração e **apague o arquivo** depois de conferir.
 4. **Conferir:** `SELECT codigo, nome, situacao, aviso_atraso, conexao_cifrada IS NOT NULL AS tem_conexao FROM vw_templos_igrejas` mostra a igreja, com `tem_conexao = 1`.
 
-**Regras** (`src/administracao/implantacao.ts`): as mesmas conferências das telas (CNPJ, código, plano, vencimento, conexão); o arquivo leva só o hash bcrypt da senha e a conexão cifrada (AES-256-GCM, o mesmo formato que o Templos decifra); grava os mesmos registros de ações; pode ser importado de novo sem duplicar, e um arquivo novo troca a conexão. Se o CNPJ já estiver em outra igreja do Templos, a importação para com erro, sem gravar a conexão no lugar errado. Testes em `tests/implantacao.test.ts`, com dados fictícios e importação instrução por instrução, como o phpMyAdmin.
+**Regras** (`src/administracao/implantacao.ts`): as mesmas conferências das telas (CNPJ, código, plano, vencimento, conexão); o arquivo leva só o hash bcrypt da senha e a conexão cifrada (AES-256-GCM, o mesmo formato que o Templos decifra); grava os mesmos registros de ações; pode ser importado de novo sem duplicar, e um arquivo novo troca a conexão. O código é a identificação única da igreja; o mesmo CNPJ pode estar em mais de uma igreja (por exemplo, dois bancos de dados, decisão de 09/12/2026). Testes em `tests/implantacao.test.ts`, com dados fictícios e importação instrução por instrução, como o phpMyAdmin.
 
 ### 5.2 Nova senha de um usuário da equipe
 
