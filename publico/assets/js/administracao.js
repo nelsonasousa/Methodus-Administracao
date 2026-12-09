@@ -401,6 +401,11 @@
     }
     [campoApp, campoForma, campoPlano].forEach(function (c) { c.addEventListener("change", ajustarFormulario); });
 
+    // Valor zero é aceito, só com aviso (decisão de 09/12/2026).
+    function zerado(emp) { return emp && emp.valorCentavos === 0 ? " Atenção: valor zerado (R$ 0,00)." : ""; }
+    function avisarValorZero() { $("#aviso-valor-zero").hidden = lerValor($("#e-valor").value) !== 0; }
+    $("#e-valor").addEventListener("input", avisarValorZero);
+
     function abrirEmpresa(e) {
       editando = e || null;
       formEmpresa.reset();
@@ -420,6 +425,7 @@
         else $("#e-vencimento").value = e.diaVencimento;
       }
       ajustarFormulario();
+      avisarValorZero();
       janelaEmpresa.showModal();
     }
     $("#botao-nova").addEventListener("click", function () { abrirEmpresa(null); });
@@ -429,7 +435,7 @@
       var erro = $("#erro-empresa");
       erro.hidden = true;
       var valor = lerValor($("#e-valor").value);
-      if (valor === null || valor <= 0) { erro.textContent = "Informe o valor, por exemplo 350,00."; erro.hidden = false; return; }
+      if (valor === null || valor < 0) { erro.textContent = "Informe o valor, por exemplo 350,00."; erro.hidden = false; return; }
       var dados = {
         razao: $("#e-razao").value.trim(),
         cnpj: normalizarCnpj(campoCnpj.value),
@@ -448,7 +454,7 @@
           botaoSalvar.disabled = false;
           if (!conferir(r, erro)) return;
           janelaEmpresa.close();
-          avisar("Dados de " + r.dados.empresa.razao + " salvos." + (r.dados.trocaPlano ? " Novo plano " + r.dados.empresa.plano + ", com primeiro vencimento em " + dataBR(r.dados.trocaPlano) + "." : ""));
+          avisar("Dados de " + r.dados.empresa.razao + " salvos." + zerado(r.dados.empresa) + (r.dados.trocaPlano ? " Novo plano " + r.dados.empresa.plano + ", com primeiro vencimento em " + dataBR(r.dados.trocaPlano) + "." : ""));
           carregar();
         });
         return;
@@ -465,10 +471,10 @@
         carregar();
         if (r.dados.chaveLicenca) {
           mostrarValorGerado("Empresa criada",
-            nova.razao + " foi criada em " + NOMES_APP[nova.aplicativo] + " (sistema instalado), para até " + nova.limiteComputadores + " computador(es). Use esta chave, única da empresa, para ativar o sistema em cada computador:",
+            nova.razao + " foi criada em " + NOMES_APP[nova.aplicativo] + " (sistema instalado), para até " + nova.limiteComputadores + " computador(es)." + zerado(nova) + " Use esta chave, única da empresa, para ativar o sistema em cada computador:",
             r.dados.chaveLicenca, "Anote agora: a chave não aparece de novo. Se ela se perder, gere uma nova chave; a antiga deixa de valer.");
         } else {
-          avisar(nova.razao + " foi criada em " + NOMES_APP[nova.aplicativo] + ". Crie o banco da empresa no hPanel e grave a conexão em “Conexão do banco” antes de ativar.");
+          avisar(nova.razao + " foi criada em " + NOMES_APP[nova.aplicativo] + "." + zerado(nova) + " Crie o banco da empresa no hPanel e grave a conexão em “Conexão do banco” antes de ativar.");
         }
       });
     });
@@ -555,7 +561,7 @@
       var erro = $("#erro-pagamento");
       erro.hidden = true;
       var valor = lerValor($("#p-valor").value), data = $("#p-data").value;
-      if (valor === null || valor <= 0 || !data) { erro.textContent = "Informe o valor pago e a data."; erro.hidden = false; return; }
+      if (valor === null || valor < 0 || (valor === 0 && e.valorCentavos > 0) || !data) { erro.textContent = "Informe o valor pago e a data."; erro.hidden = false; return; }
       api("POST", "/empresas/" + e.id + "/pagamento", { valorCentavos: valor, dataPagamento: data }).then(function (r) {
         if (!conferir(r, erro)) return;
         janelaPagamento.close();

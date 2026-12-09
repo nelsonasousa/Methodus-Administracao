@@ -31,6 +31,8 @@ describe("Primeiros cadastros: regras (sem banco)", () => {
   it("recusa o que as telas recusam", () => {
     expect(conferirImplantacao(dados((d) => { d.igreja.cnpj = "11222333000182"; }), "2026-12-08")).toContain("Confira o CNPJ: ele não é válido.");
     expect(conferirImplantacao(dados((d) => { d.igreja.diaVencimento = 29; }), "2026-12-08")).toContain("O dia de vencimento deve ser de 1 a 28.");
+    expect(conferirImplantacao(dados((d) => { d.igreja.valorCentavos = -1; }), "2026-12-08")).toContain("Informe o valor, por exemplo 350,00.");
+    expect(conferirImplantacao(dados((d) => { d.igreja.valorCentavos = 0; }), "2026-12-08")).not.toContain("Informe o valor, por exemplo 350,00.");
     expect(conferirImplantacao(dados((d) => { d.conexao.senha = "curta"; }), "2026-12-08").join(" ")).toMatch(/Confira a conexão/);
     expect(conferirImplantacao(dados((d) => { d.igreja.plano = "anual"; d.igreja.vencimentoAnual = "2026-12-01"; }), "2026-12-08").join(" ")).toMatch(/passado/);
     expect(() => gerarSqlImplantacao(dados((d) => { d.igreja.codigo = "x"; }), CHAVE, AGORA)).toThrow(/Código da igreja/);

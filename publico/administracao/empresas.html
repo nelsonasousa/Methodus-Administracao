@@ -205,7 +205,7 @@
           </div>
           <div class="campo">
             <label for="e-valor" id="rotulo-valor">Valor da mensalidade (R$)</label>
-            <input id="e-valor" inputmode="decimal" required placeholder="0,00" autocomplete="off">
+            <input id="e-valor" inputmode="decimal" required placeholder="0,00" autocomplete="off" aria-describedby="aviso-valor-zero">
           </div>
           <div class="campo" id="campo-dia">
             <label for="e-vencimento">Dia de vencimento</label>
@@ -216,6 +216,7 @@
             <input id="e-vencimento-anual" type="date">
           </div>
         </div>
+        <p class="alerta alerta-aviso" id="aviso-valor-zero" role="status" hidden style="margin-top:14px">Atenção: o valor está zerado (R$ 0,00). A empresa pode ser salva assim, mas os vencimentos continuam e cada um precisa de um pagamento de R$ 0,00 registrado; sem ele, a empresa é bloqueada depois de 10 dias.</p>
         <p class="alerta alerta-info" id="aviso-troca" hidden style="margin-top:14px"></p>
       </fieldset>
       <div id="aviso-banco" class="alerta alerta-info">

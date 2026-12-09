@@ -52,7 +52,7 @@ export function conferirImplantacao(d: DadosImplantacao, hoje: string): string[]
   if (!codigoValido(i.codigo)) p.push("Código da igreja: 3 a 20 letras maiúsculas ou números.");
   if (i.razao.trim().length < 3 || i.razao.length > 120) p.push("Informe a razão social da igreja (até 120 caracteres).");
   if (!cnpjValido(i.cnpj)) p.push("Confira o CNPJ: ele não é válido.");
-  if (!Number.isInteger(i.valorCentavos) || i.valorCentavos <= 0) p.push("Informe o valor, por exemplo 350,00.");
+  if (!Number.isInteger(i.valorCentavos) || i.valorCentavos < 0) p.push("Informe o valor, por exemplo 350,00.");
   if (i.plano === "mensal" && (i.diaVencimento === null || !Number.isInteger(i.diaVencimento) || i.diaVencimento < 1 || i.diaVencimento > 28)) p.push("O dia de vencimento deve ser de 1 a 28.");
   if (i.plano === "anual" && !dataValida(i.vencimentoAnual)) p.push("Informe o próximo vencimento da anuidade (AAAA-MM-DD).");
   if (i.plano === "anual" && dataValida(i.vencimentoAnual) && i.vencimentoAnual < hoje) p.push("O vencimento da anuidade não pode estar no passado.");

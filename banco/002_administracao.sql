@@ -63,7 +63,7 @@ CREATE TABLE IF NOT EXISTS empresas (
   CONSTRAINT ck_empresas_forma CHECK (forma IN ('instalado','web')),
   CONSTRAINT ck_empresas_situacao CHECK (situacao IN ('implantacao','ativa','bloqueada')),
   CONSTRAINT ck_empresas_plano CHECK (plano IN ('mensal','anual')),
-  CONSTRAINT ck_empresas_valor CHECK (valor_centavos > 0),
+  CONSTRAINT ck_empresas_valor CHECK (valor_centavos >= 0),   -- zero é aceito, com aviso na tela (09/12/2026)
   CONSTRAINT ck_empresas_limite CHECK (limite_computadores BETWEEN 1 AND 999)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -71,6 +71,10 @@ CREATE TABLE IF NOT EXISTS empresas (
 -- só o código é único em cada aplicativo. Para os bancos criados antes desta data:
 ALTER TABLE empresas DROP INDEX IF EXISTS uq_empresas_cnpj;
 CREATE INDEX IF NOT EXISTS ix_empresas_cnpj ON empresas (cnpj);
+
+-- 09/12/2026: o valor pode ser zero (a tela avisa). Para os bancos criados antes desta data:
+ALTER TABLE empresas DROP CONSTRAINT IF EXISTS ck_empresas_valor;
+ALTER TABLE empresas ADD CONSTRAINT ck_empresas_valor CHECK (valor_centavos >= 0);
 
 -- 4. Pagamentos registrados.
 CREATE TABLE IF NOT EXISTS empresas_pagamentos (

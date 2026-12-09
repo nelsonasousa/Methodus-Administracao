@@ -180,6 +180,25 @@ describe.skipIf(!configTeste || !process.env["CHAVE_CONEXOES_TEMPLOS"])("Adminis
     });
   });
 
+  it("valor zero é aceito; o vencimento é quitado com pagamento de R$ 0,00, só para quem tem valor zero", async () => {
+    const z = await agente.post(api("/empresas")).send({
+      aplicativo: "gerente", forma: "instalado", codigo: "EMP00", razao: "Empresa Fictícia Sem Custo", cnpj: "11444777000161",
+      limiteComputadores: 1, plano: "mensal", valorCentavos: 0, diaVencimento: 10,
+    });
+    expect(z.status).toBe(201);
+    expect(z.body.empresa).toMatchObject({ valorCentavos: 0, proximoVencimento: "2026-12-10" });
+    const negativo = await agente.put(api(`/empresas/${z.body.empresa.id}`)).send({
+      razao: "Empresa Fictícia Sem Custo", cnpj: "11444777000161", limiteComputadores: 1, plano: "mensal", valorCentavos: -100, diaVencimento: 10,
+    });
+    expect(negativo.status).toBe(400);
+    const p = await agente.post(api(`/empresas/${z.body.empresa.id}/pagamento`)).send({ valorCentavos: 0, dataPagamento: "2026-12-06" });
+    expect(p.status).toBe(200);
+    expect(p.body.empresa.proximoVencimento).toBe("2027-01-10");
+    const pagante = await agente.post(api(`/empresas/${ids["gerente"]}/pagamento`)).send({ valorCentavos: 0, dataPagamento: "2026-12-06" });
+    expect(pagante.status).toBe(400);
+    expect(pagante.body.title).toBe("Informe o valor pago.");
+  });
+
   it("ativa o aplicativo web só com a conexão cifrada gravada", async () => {
     const id = ids["templos"]!;
     expect((await agente.post(api(`/empresas/${id}/ativar`)).send({})).status).toBe(409);

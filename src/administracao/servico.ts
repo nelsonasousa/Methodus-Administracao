@@ -140,7 +140,7 @@ export class ServicoAdministracao {
     // O CNPJ pode repetir (a mesma empresa com dois bancos de dados); só o código é único (09/12/2026).
     if (!cnpjValido(cnpj)) p.push("Confira o CNPJ: ele não é válido.");
     if (limite === null || limite < 1 || limite > 999) p.push("Informe de 1 a 999 computadores.");
-    if (valor === null || valor <= 0) p.push("Informe o valor, por exemplo 350,00.");
+    if (valor === null || valor < 0) p.push("Informe o valor, por exemplo 350,00.");
     if (plano === "mensal" && (dia === null || dia < 1 || dia > 28)) p.push("O dia de vencimento deve ser de 1 a 28.");
     if (plano === "anual" && !dataValida(vencAnual)) p.push("Informe o próximo vencimento da anuidade.");
     if (p.length) throw new ErroRegra(p);
@@ -183,7 +183,7 @@ export class ServicoAdministracao {
     if (!cnpjValido(cnpj)) p.push("Confira o CNPJ: ele não é válido.");
     if (limite === null || limite < 1 || limite > 999) p.push("Informe de 1 a 999 computadores.");
     else if (limite < e.emUso) p.push(`A empresa já tem ${e.emUso} computadores ativados. Libere computadores antes de reduzir o limite.`);
-    if (valor === null || valor <= 0) p.push("Informe o valor, por exemplo 350,00.");
+    if (valor === null || valor < 0) p.push("Informe o valor, por exemplo 350,00.");
     if (!trocou && plano === "mensal" && (dia === null || dia < 1 || dia > 28)) p.push("O dia de vencimento deve ser de 1 a 28.");
     if (!trocou && plano === "anual" && !dataValida(vencAnual)) p.push("Informe o próximo vencimento da anuidade.");
     if (p.length) throw new ErroRegra(p);
@@ -268,7 +268,8 @@ export class ServicoAdministracao {
     const valor = inteiro(corpo["valorCentavos"]);
     const data = corpo["dataPagamento"];
     const p: string[] = [];
-    if (valor === null || valor <= 0) p.push("Informe o valor pago.");
+    // Pagamento de R$ 0,00 só quita o vencimento de quem tem valor contratado zero (decisão de 09/12/2026).
+    if (valor === null || valor < 0 || (valor === 0 && e.valorCentavos > 0)) p.push("Informe o valor pago.");
     if (!dataValida(data)) p.push("Informe a data do pagamento.");
     else if (data > this.hoje()) p.push("A data do pagamento não pode ser futura.");
     if (p.length) throw new ErroRegra(p);

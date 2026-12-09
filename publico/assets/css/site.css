@@ -466,6 +466,7 @@ a.quadro-acesso:hover .quadro-acao svg { transform: translateX(4px); }
 .alerta { margin-top: 18px; padding: 12px 14px; border-radius: 12px; font-size: .92rem; }
 .alerta-erro { background: #fef3f2; color: #912018; border: 1px solid #fecdca; }
 .alerta-info { background: #eff8ff; color: #1849a9; border: 1px solid #b2ddff; }
+.alerta-aviso { background: #fffaeb; color: #8a4b00; border: 1px solid #fedf89; }
 .form-rodape { margin-top: 18px; font-size: .9rem; color: var(--texto-suave); text-align: center; }
 
 /* Lista de XMLs */

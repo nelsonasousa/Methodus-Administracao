@@ -1,6 +1,6 @@
 # Administração Methodus (Node.js + TypeScript)
 
-Versão v1.3 · 09/12/2026
+Versão v1.4 · 09/12/2026
 
 Web App da **Administração Methodus** em `admin.methodus.inf.br`, no plano Premium da Hostinger: a equipe da Methodus gerencia as empresas que contratam os aplicativos (Factoring, Gerente, Templos), e os aplicativos web leem dela a situação e a conexão do banco de cada cliente.
 
@@ -131,6 +131,7 @@ Testes em `tests/nova-senha.test.ts`, com importação instrução por instruç�
 
 ## Histórico de versões
 
+- **v1.4 — 09/12/2026:** o CNPJ pode repetir (só o código é único em cada aplicativo); o valor da empresa pode ser zero, com aviso na tela. Com valor zero, os vencimentos continuam e cada um é quitado com um pagamento de R$ 0,00 (permitido só para quem tem valor zero); sem ele, vale o bloqueio automático. Bancos já criados: rodar os `ALTER TABLE` do fim da seção 3 de `banco/002_administracao.sql`.
 - **v1.3 — 09/12/2026:** quadro na lateral esquerda da página Empresas com o usuário conectado e o botão “Trocar Senha” (`POST /trocar-senha`, regra em `errosSenhaNova`, `src/administracao/regras.ts`); testes em `tests/administracao.test.ts`.
 - **v1.2 — 09/12/2026:** `admin:sql-nova-senha` (seção 5.2). Web App: o banco conecta com `ADMIN_DB_HOST=localhost` (pelo endereço do servidor do banco, a conexão chegava de fora e era recusada).
 - **v1.1 — 09/12/2026:** compilador nas dependências (o build falhava com `NODE_ENV=production`); Web App criado e no ar em `admin.methodus.inf.br`.
