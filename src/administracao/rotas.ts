@@ -128,6 +128,24 @@ export function rotasAdministracao(deps: DependenciasAdmin, sessoes: SessoesAdmi
     }),
   );
 
+  // TEMPORÁRIO (09/12/2026): mostra só para a equipe conectada os cabeçalhos de IP que chegam pelo CDN da
+  // Hostinger, para descobrir onde vem o IP real do visitante (correção do bloqueio por IP). Retirar depois.
+  r.get(
+    "/diagnostico-ip",
+    comSessao(async (req, res) => {
+      const nomes = ["x-forwarded-for", "x-real-ip", "cf-connecting-ip", "true-client-ip", "x-client-ip", "x-cluster-client-ip", "forwarded", "via", "x-forwarded-proto", "x-forwarded-host"];
+      const cabecalhos: Record<string, string> = {};
+      for (const n of nomes) {
+        const v = req.headers[n];
+        if (v !== undefined) cabecalhos[n] = Array.isArray(v) ? v.join(", ") : v;
+      }
+      for (const [n, v] of Object.entries(req.headers)) {
+        if (/ip|forward|client|cdn|hcdn/i.test(n) && !(n in cabecalhos) && v !== undefined) cabecalhos[n] = Array.isArray(v) ? v.join(", ") : String(v);
+      }
+      res.json({ reqIp: req.ip ?? null, ips: req.ips, remoto: req.socket.remoteAddress ?? null, cabecalhos });
+    }),
+  );
+
   // ---------- Empresas ----------
   r.get(
     "/empresas",
