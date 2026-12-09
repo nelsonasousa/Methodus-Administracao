@@ -1,0 +1,21 @@
+# Methodus Administracao — o que nunca vai para o Git
+
+# Segredos
+.env
+.env.*
+!.env.exemplo
+
+# Gerados
+node_modules/
+dist/
+coverage/
+*.log
+
+# Arquivos de implantação (.sql com senhas e conexões): ficam só em ~/.methodus-local/exportacoes
+*.sql.bak
+*.dump
+
+# Sistema
+Thumbs.db
+desktop.ini
+.DS_Store

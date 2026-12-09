@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Empresas — Administração — Methodus Tecnologia</title>
+  <meta name="theme-color" content="#070d18">
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/site.css">
+  <script>document.documentElement.classList.add("js");</script>
+  <script src="../assets/js/site.js" defer></script>
+  <script src="../assets/js/administracao.js" defer></script>
+</head>
+<body>
+  <a class="pular-conteudo" href="#conteudo">Pular para o conteúdo</a>
+
+  <header class="cabecalho">
+    <div class="container">
+      <a class="marca" href="https://www.methodus.inf.br/" aria-label="Methodus Tecnologia, página inicial">
+        <svg viewBox="0 0 64 46" aria-hidden="true">
+          <defs><linearGradient id="g-marca" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22C3F5"/><stop offset="1" stop-color="#2563EB"/></linearGradient></defs>
+          <path class="marca-m1" d="M10.4 .6h17l4.5 22h6.3l-3.6 21.8H25L20.4 20.4 15.2 44.4.6 44z"/>
+          <path fill="url(#g-marca)" d="M41.9 1h12.7l8.8 43.5H49L44.6 22.8l-6.1-.2z"/>
+        </svg>
+        <span class="marca-nome"><strong>Methodus</strong><span>Tecnologia</span></span>
+      </a>
+      <button class="menu-botao" type="button" aria-controls="menu" aria-expanded="false" aria-label="Abrir menu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <nav id="menu" class="menu" aria-label="Principal">
+        <a href="empresas.html" aria-current="page">Empresas</a>
+        <a href="https://www.methodus.inf.br/acesso/">Área do cliente</a>
+        <button id="botao-sair" class="botao botao-contorno" type="button">Sair</button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="conteudo">
+    <section class="abertura-interna" aria-labelledby="titulo-pagina" style="padding-bottom:110px">
+      <div class="container">
+        <nav class="trilha" aria-label="Você está em"><a href="https://www.methodus.inf.br/">Início</a><span aria-hidden="true">›</span><a href="https://www.methodus.inf.br/acesso/">Área do cliente</a><span aria-hidden="true">›</span><span>Administração</span></nav>
+        <h1 id="titulo-pagina">Empresas</h1>
+        <p class="lead">Empresas que usam os sistemas da Methodus, instalados ou web: licenças de uso, pagamento mensal ou anual e bloqueio.</p>
+      </div>
+    </section>
+
+    <section class="sobe">
+      <div class="container">
+        <div class="resumo-admin" aria-label="Resumo">
+          <div><b id="n-total">—</b><span>empresas</span></div>
+          <div><b id="n-ativas">—</b><span>ativas</span></div>
+          <div><b id="n-implantacao">—</b><span>em implantação</span></div>
+          <div><b id="n-suspensas">—</b><span>bloqueadas</span></div>
+          <div class="alerta-num"><b id="n-atraso">—</b><span>pagamentos em atraso</span></div>
+          <div><b id="n-receita">—</b><span>receita mensal prevista</span></div>
+        </div>
+
+        <div class="admin-barra" style="margin-top:28px">
+          <h2>Empresas cadastradas</h2>
+          <div class="acoes">
+            <button id="botao-nova" class="botao botao-primario" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+              Nova empresa
+            </button>
+          </div>
+        </div>
+
+        <form class="filtros-admin" role="search" onsubmit="return false">
+          <div class="campo">
+            <label for="busca">Buscar</label>
+            <input id="busca" type="search" placeholder="Nome, código ou CNPJ" autocomplete="off">
+          </div>
+          <div class="campo">
+            <label for="filtro-app">Aplicativo</label>
+            <select id="filtro-app">
+              <option value="">Todos</option>
+              <option value="factoring">Methodus Factoring</option>
+              <option value="gerente">Methodus Gerente</option>
+              <option value="templos">Methodus Templos</option>
+            </select>
+          </div>
+          <div class="campo">
+            <label for="filtro-plano">Plano</label>
+            <select id="filtro-plano">
+              <option value="">Mensal e anual</option>
+              <option value="mensal">Mensal</option>
+              <option value="anual">Anual</option>
+            </select>
+          </div>
+          <div class="campo">
+            <label for="filtro-situacao">Situação</label>
+            <select id="filtro-situacao">
+              <option value="">Todas</option>
+              <option value="ativa">Ativa</option>
+              <option value="implantacao">Em implantação</option>
+              <option value="bloqueada">Bloqueada</option>
+              <option value="atraso">Com pagamento em atraso</option>
+            </select>
+          </div>
+          <button id="limpar-filtros" class="botao botao-claro" type="button">Limpar</button>
+        </form>
+
+        <div id="alerta-acao" class="alerta alerta-info" role="status" hidden style="margin:0 0 16px"></div>
+
+        <div class="tabela-moldura">
+          <div class="tabela-rolagem">
+            <table class="empresas">
+              <caption class="so-leitor">Empresas que contratam os aplicativos</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Empresa</th>
+                  <th scope="col">Aplicativo</th>
+                  <th scope="col">Situação</th>
+                  <th class="col-licencas" scope="col">Computadores</th>
+                  <th scope="col">Plano e pagamento</th>
+                  <th scope="col"><span class="so-leitor">Ações</span></th>
+                </tr>
+              </thead>
+              <tbody id="lista-empresas"></tbody>
+            </table>
+          </div>
+          <div id="mensagem-lista" class="vazio" hidden></div>
+          <div class="rodape-tabela"><span id="contador" aria-live="polite"></span></div>
+        </div>
+
+        <div class="registro-admin">
+          <h3>Últimas ações da equipe</h3>
+          <ol id="registro"></ol>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Nova empresa / editar -->
+  <dialog id="janela-empresa" class="janela janela-larga" aria-labelledby="titulo-janela-empresa">
+    <form method="dialog" id="form-empresa" novalidate>
+      <h2 id="titulo-janela-empresa">Nova empresa</h2>
+      <p class="subtitulo" id="subtitulo-janela-empresa">A empresa começa "Em implantação". Ative depois de conferir o acesso.</p>
+      <div class="grade">
+        <div class="campo">
+          <label for="e-app">Aplicativo</label>
+          <select id="e-app" required>
+            <option value="factoring">Methodus Factoring</option>
+            <option value="gerente">Methodus Gerente</option>
+            <option value="templos">Methodus Templos</option>
+          </select>
+        </div>
+        <div class="campo">
+          <label for="e-instalacao">Forma de uso</label>
+          <select id="e-instalacao" required>
+            <option value="instalado">Sistema instalado</option>
+            <option value="web">Aplicativo web</option>
+          </select>
+          <p class="dica" id="dica-instalacao">O Methodus Factoring e o Methodus Templos têm versão web.</p>
+        </div>
+        <div class="campo">
+          <label for="e-codigo">Código da empresa</label>
+          <input id="e-codigo" required maxlength="20" placeholder="Ex.: VALEFORTE" autocomplete="off">
+          <p class="dica">Letras e números, sem espaços.</p>
+        </div>
+        <div class="campo">
+          <label for="e-cnpj">CNPJ</label>
+          <input id="e-cnpj" required maxlength="18" placeholder="00.000.000/0000-00" autocomplete="off">
+        </div>
+        <div class="campo inteiro">
+          <label for="e-razao">Razão social</label>
+          <input id="e-razao" required maxlength="120" autocomplete="off">
+        </div>
+        <div class="campo">
+          <label for="e-licencas">Computadores liberados (limite)</label>
+          <input id="e-licencas" type="number" min="1" max="999" value="1" required>
+          <p class="dica">A licença é da empresa e vale nos computadores dela, até este total.</p>
+        </div>
+      </div>
+      <fieldset>
+        <legend>Plano de pagamento (valor por empresa)</legend>
+        <div class="grade">
+          <div class="campo">
+            <label for="e-plano">Plano</label>
+            <select id="e-plano" required>
+              <option value="mensal">Mensal</option>
+              <option value="anual">Anual</option>
+            </select>
+          </div>
+          <div class="campo">
+            <label for="e-valor" id="rotulo-valor">Valor da mensalidade (R$)</label>
+            <input id="e-valor" inputmode="decimal" required placeholder="0,00" autocomplete="off">
+          </div>
+          <div class="campo" id="campo-dia">
+            <label for="e-vencimento">Dia de vencimento</label>
+            <input id="e-vencimento" type="number" min="1" max="28" value="10" required>
+          </div>
+          <div class="campo" id="campo-data-anual" hidden>
+            <label for="e-vencimento-anual">Próximo vencimento da anuidade</label>
+            <input id="e-vencimento-anual" type="date">
+          </div>
+        </div>
+        <p class="alerta alerta-info" id="aviso-troca" hidden style="margin-top:14px"></p>
+      </fieldset>
+      <div id="aviso-banco" class="alerta alerta-info">
+        <strong>Aplicativo web:</strong> depois de salvar, crie o banco da empresa no hPanel da Hostinger e grave a conexão em “Conexão do banco”. A empresa só pode ser ativada com a conexão gravada.
+      </div>
+      <div id="aviso-instalado" class="alerta alerta-info" hidden>
+        <strong>Sistema instalado:</strong> a empresa recebe uma chave de licença, única para a empresa, para ativar o sistema nos seus computadores, até o total liberado. O sistema confere a licença pela internet e respeita esse limite e o bloqueio.
+      </div>
+      <div id="erro-empresa" class="alerta alerta-erro" role="alert" hidden></div>
+      <div class="rodape-janela">
+        <button class="botao botao-claro" type="button" data-fechar>Cancelar</button>
+        <button class="botao botao-primario" type="submit" id="salvar-empresa">Salvar empresa</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Senha inicial ou chave de licença gerada -->
+  <dialog id="janela-senha" class="janela" aria-labelledby="titulo-janela-senha">
+    <div class="conteudo">
+      <h2 id="titulo-janela-senha">Empresa criada</h2>
+      <p class="subtitulo" id="texto-senha"></p>
+      <div class="senha-gerada">
+        <code id="senha-inicial"></code>
+        <button class="botao-mini" type="button" id="copiar-senha">Copiar</button>
+      </div>
+      <p class="dica" style="margin-top:12px" id="dica-senha">Anote agora: este valor não aparece de novo.</p>
+      <div class="rodape-janela">
+        <button class="botao botao-primario" type="button" data-fechar>Concluir</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Registrar pagamento -->
+  <dialog id="janela-pagamento" class="janela" aria-labelledby="titulo-janela-pagamento">
+    <form method="dialog" id="form-pagamento" novalidate>
+      <h2 id="titulo-janela-pagamento">Registrar pagamento</h2>
+      <p class="subtitulo" id="texto-pagamento"></p>
+      <div class="grade">
+        <div class="campo">
+          <label for="p-valor">Valor pago (R$)</label>
+          <input id="p-valor" inputmode="decimal" required autocomplete="off">
+        </div>
+        <div class="campo">
+          <label for="p-data">Data do pagamento</label>
+          <input id="p-data" type="date" required>
+        </div>
+        <div class="campo inteiro">
+          <label for="p-vencimento">Vencimento que este pagamento quita</label>
+          <input id="p-vencimento" readonly>
+        </div>
+      </div>
+      <p class="dica" style="margin-top:12px">O pagamento quita o vencimento mais antigo em aberto. Se a empresa estiver bloqueada por atraso, o uso é liberado com o pagamento.</p>
+      <div id="erro-pagamento" class="alerta alerta-erro" role="alert" hidden></div>
+      <div class="rodape-janela">
+        <button class="botao botao-claro" type="button" data-fechar>Cancelar</button>
+        <button class="botao botao-primario" type="submit">Registrar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Conexão com o banco do cliente (aplicativos web) -->
+  <dialog id="janela-conexao" class="janela" aria-labelledby="titulo-janela-conexao">
+    <form method="dialog" id="form-conexao" novalidate>
+      <h2 id="titulo-janela-conexao">Conexão do banco</h2>
+      <p class="subtitulo" id="texto-conexao"></p>
+      <div class="grade">
+        <div class="campo">
+          <label for="b-host">Servidor</label>
+          <input id="b-host" required maxlength="120" placeholder="localhost" autocomplete="off" spellcheck="false">
+        </div>
+        <div class="campo">
+          <label for="b-porta">Porta</label>
+          <input id="b-porta" type="number" min="1" max="65535" value="3306" required>
+        </div>
+        <div class="campo">
+          <label for="b-banco">Nome do banco</label>
+          <input id="b-banco" required maxlength="64" autocomplete="off" spellcheck="false">
+        </div>
+        <div class="campo">
+          <label for="b-usuario">Usuário do banco</label>
+          <input id="b-usuario" required maxlength="80" autocomplete="off" spellcheck="false">
+        </div>
+        <div class="campo inteiro">
+          <label for="b-senha">Senha do banco</label>
+          <input id="b-senha" type="password" required maxlength="200" autocomplete="new-password">
+        </div>
+      </div>
+      <p class="dica" style="margin-top:12px">A conexão é gravada cifrada e nunca é exibida de novo, nem no registro de ações.</p>
+      <div id="erro-conexao" class="alerta alerta-erro" role="alert" hidden></div>
+      <div class="rodape-janela">
+        <button class="botao botao-claro" type="button" data-fechar>Cancelar</button>
+        <button class="botao botao-primario" type="submit">Gravar conexão</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Primeiro Secretário (Templos web): quem grava é o Templos -->
+  <dialog id="janela-secretario" class="janela" aria-labelledby="titulo-janela-secretario">
+    <form method="dialog" id="form-secretario" novalidate>
+      <h2 id="titulo-janela-secretario">Primeiro Secretário</h2>
+      <p class="subtitulo" id="texto-secretario"></p>
+      <div class="grade">
+        <div class="campo">
+          <label for="s-usuario">Usuário</label>
+          <input id="s-usuario" required maxlength="60" placeholder="maria.silva" autocomplete="off" spellcheck="false">
+        </div>
+        <div class="campo">
+          <label for="s-pessoa">Código da Pessoa (Opcional)</label>
+          <input id="s-pessoa" inputmode="numeric" maxlength="9" autocomplete="off">
+        </div>
+        <div class="campo inteiro">
+          <label for="s-nome">Nome</label>
+          <input id="s-nome" maxlength="150" autocomplete="off">
+        </div>
+      </div>
+      <p class="dica" style="margin-top:12px">O Templos cria o usuário com uma senha inicial, que deve ser trocada no primeiro acesso. A mensagem de acesso aparece uma única vez. Com o código da pessoa, o nome pode ficar vazio: vale o do cadastro. Só é possível se a igreja ainda não tiver um Secretário ativo.</p>
+      <div id="erro-secretario" class="alerta alerta-erro" role="alert" hidden></div>
+      <div class="rodape-janela">
+        <button class="botao botao-claro" type="button" data-fechar>Cancelar</button>
+        <button class="botao botao-primario" type="submit" id="botao-secretario">Criar Secretário</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Confirmação (bloquear, desbloquear, ativar, nova chave, suporte) -->
+  <dialog id="janela-confirmar" class="janela" aria-labelledby="titulo-janela-confirmar">
+    <form method="dialog" id="form-confirmar" novalidate>
+      <h2 id="titulo-janela-confirmar"></h2>
+      <p class="subtitulo" id="texto-confirmar"></p>
+      <div class="campo" id="campo-motivo" hidden>
+        <label for="c-motivo">Motivo</label>
+        <input id="c-motivo" maxlength="200" autocomplete="off">
+      </div>
+      <div class="rodape-janela">
+        <button class="botao botao-claro" type="button" data-fechar>Cancelar</button>
+        <button class="botao botao-primario" type="submit" id="botao-confirmar">Confirmar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <footer class="rodape">
+    <div class="container">
+      <div class="rodape-base" style="margin-top:0;border-top:0;padding-top:0">
+        <span>© <span id="ano">2026</span> Methodus Tecnologia. Todos os direitos reservados.</span>
+        <a href="https://www.methodus.inf.br/privacidade/">Política de privacidade</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
