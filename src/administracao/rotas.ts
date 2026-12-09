@@ -2,7 +2,7 @@ import bcrypt from "bcryptjs";
 import express, { type NextFunction, type Request, type RequestHandler, type Response, Router } from "express";
 import { CUSTO_BCRYPT } from "./regras.js";
 import type { DadosAdministracao } from "./dados.js";
-import { DIAS_AVISO, DIAS_BLOQUEIO, JANELA_FALHAS_MS, MAX_FALHAS, NOMES_APLICATIVO } from "./regras.js";
+import { DIAS_AVISO, DIAS_BLOQUEIO, errosSenhaNova, JANELA_FALHAS_MS, MAX_FALHAS, NOMES_APLICATIVO } from "./regras.js";
 import { type Contexto, ErroRegra, type ServicoAdministracao } from "./servico.js";
 import type { SessaoAdmin, SessoesAdministracao } from "./sessao.js";
 
@@ -98,6 +98,33 @@ export function rotasAdministracao(deps: DependenciasAdmin, sessoes: SessoesAdmi
     "/eu",
     comSessao(async (_req, res, s) => {
       res.json({ usuario: s.usuario, nome: s.nome, hoje: deps.servico.hoje(), diasAviso: DIAS_AVISO, diasBloqueio: DIAS_BLOQUEIO, aplicativos: NOMES_APLICATIVO });
+    }),
+  );
+
+  // Troca de senha pelo próprio usuário da equipe. A senha atual errada conta como tentativa sem sucesso,
+  // com o mesmo limite da entrada, para a sessão aberta não servir para adivinhar a senha.
+  r.post(
+    "/trocar-senha",
+    comSessao(async (req, res, s) => {
+      const c = corpo(req);
+      const atual = typeof c["senhaAtual"] === "string" ? c["senhaAtual"] : "";
+      const nova = typeof c["senhaNova"] === "string" ? c["senhaNova"] : "";
+      const ip = req.ip ?? "";
+      if (!atual || !nova) throw new ErroRegra(["Informe a senha atual e a senha nova."]);
+      if ((await deps.dados.falhasRecentes(s.usuario, ip, JANELA_FALHAS_MS)) >= MAX_FALHAS) {
+        throw new ErroRegra(["Muitas tentativas sem sucesso. Aguarde alguns minutos."], 429);
+      }
+      const u = await deps.dados.buscarUsuario(s.usuario);
+      if (!u || !u.ativo) throw new ErroRegra(["Sessão expirada. Entre de novo."], 401);
+      if (!(await bcrypt.compare(atual, u.senhaHash))) {
+        await deps.dados.registrarTentativa(u.usuario, ip, false);
+        throw new ErroRegra(["A senha atual não confere."]);
+      }
+      const erros = errosSenhaNova(nova, u.usuario, atual);
+      if (erros.length) throw new ErroRegra(erros);
+      await deps.dados.trocarSenha(u.usuario, await bcrypt.hash(nova, CUSTO_BCRYPT));
+      await deps.dados.registrar({ usuario: u.usuario, empresaId: null, acao: "trocar-senha", texto: "Senha trocada pelo próprio usuário", ip });
+      res.status(204).end();
     }),
   );
 

@@ -146,6 +146,66 @@
       api("POST", "/sair").then(function () { window.location.href = "./"; });
     });
 
+    // ----- Usuário conectado e troca de senha -----
+    function iniciais(nome) {
+      var p = String(nome || "").trim().split(/\s+/).filter(Boolean);
+      if (!p.length) return "?";
+      return (p[0].charAt(0) + (p.length > 1 ? p[p.length - 1].charAt(0) : "")).toUpperCase();
+    }
+    api("GET", "/eu").then(function (r) {
+      if (!conferir(r)) return;
+      $("#usuario-nome").textContent = r.dados.nome || r.dados.usuario;
+      $("#usuario-login").textContent = r.dados.usuario;
+      $("#usuario-iniciais").textContent = iniciais(r.dados.nome || r.dados.usuario);
+      $("#t-usuario").value = r.dados.usuario;
+    });
+
+    var janelaSenha = $("#janela-trocar-senha");
+    var formSenha = $("#form-trocar-senha");
+    var SENHA_MIN = 10;
+    formSenha.querySelectorAll(".ver-senha").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var campo = document.getElementById(b.getAttribute("aria-controls"));
+        var mostrar = campo.type === "password";
+        campo.type = mostrar ? "text" : "password";
+        b.setAttribute("aria-label", mostrar ? "Ocultar senha" : "Mostrar senha");
+        b.setAttribute("aria-pressed", mostrar ? "true" : "false");
+      });
+    });
+    function limparFormSenha() {
+      ["#t-atual", "#t-nova", "#t-confirma"].forEach(function (id) { var c = $(id); c.value = ""; c.type = "password"; });
+      formSenha.querySelectorAll(".ver-senha").forEach(function (b) { b.setAttribute("aria-label", "Mostrar senha"); b.setAttribute("aria-pressed", "false"); });
+      $("#erro-trocar-senha").hidden = true;
+    }
+    janelaSenha.addEventListener("close", limparFormSenha);
+    $("#botao-trocar-senha").addEventListener("click", function () {
+      limparFormSenha();
+      janelaSenha.showModal();
+      $("#t-atual").focus();
+    });
+    var trocando = false;
+    formSenha.addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      if (trocando) return;
+      var erro = $("#erro-trocar-senha");
+      erro.hidden = true;
+      var atual = $("#t-atual").value, nova = $("#t-nova").value, confirma = $("#t-confirma").value;
+      var falha = !atual || !nova ? "Informe a senha atual e a senha nova."
+        : nova.length < SENHA_MIN ? "A senha nova precisa ter pelo menos " + SENHA_MIN + " caracteres."
+        : nova !== confirma ? "A confirmação não é igual à senha nova."
+        : "";
+      if (falha) { erro.textContent = falha; erro.hidden = false; return; }
+      trocando = true;
+      $("#salvar-senha").disabled = true;
+      api("POST", "/trocar-senha", { senhaAtual: atual, senhaNova: nova }).then(function (r) {
+        trocando = false;
+        $("#salvar-senha").disabled = false;
+        if (!conferir(r, erro)) return;
+        janelaSenha.close();
+        avisar("Senha trocada. Use a senha nova na próxima entrada.");
+      });
+    });
+
     function valorMensal(e) { return e.plano === "anual" ? Math.round(e.valorCentavos / 12) : e.valorCentavos; }
 
     function desenharResumo() {

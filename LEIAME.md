@@ -1,6 +1,6 @@
 # Administração Methodus (Node.js + TypeScript)
 
-Versão v1.2 · 09/12/2026
+Versão v1.3 · 09/12/2026
 
 Web App da **Administração Methodus** em `admin.methodus.inf.br`, no plano Premium da Hostinger: a equipe da Methodus gerencia as empresas que contratam os aplicativos (Factoring, Gerente, Templos), e os aplicativos web leem dela a situação e a conexão do banco de cada cliente.
 
@@ -63,6 +63,7 @@ Contrato das telas e regras: `publico/administracao/LEIAME.md`. Banco: `banco/00
 | Pedido | O que faz |
 |--------|-----------|
 | `POST /entrar`, `POST /sair`, `GET /eu` | Entrada da equipe (5 erros por usuário ou IP a cada 15 minutos) |
+| `POST /trocar-senha` | O próprio usuário conectado troca a senha: pede a atual e a nova (de 10 a 200 caracteres, sem o usuário, diferente da atual). A senha atual errada conta como tentativa sem sucesso, com o mesmo limite da entrada |
 | `GET /empresas` | Lista, aplicando antes o bloqueio automático por atraso |
 | `POST /empresas`, `PUT /empresas/:id` | Cria (situação "Em implantação") e edita |
 | `POST /empresas/:id/ativar` · `bloquear` · `desbloquear` | Situação. O aplicativo web só é ativado com a conexão gravada; o desbloqueio é recusado com mais de 10 dias de atraso |
@@ -119,7 +120,7 @@ Enquanto as telas da Administração não estavam publicadas, o primeiro usuári
 
 ### 5.2 Nova senha de um usuário da equipe
 
-Sem acesso remoto ao banco e sem troca de senha pela tela, a senha nova vai por arquivo .sql (09/12/2026):
+Para quem **esqueceu a senha** e não consegue entrar. Quem consegue entrar troca a senha pelo botão “Trocar Senha”, no quadro da lateral esquerda da página Empresas. Sem acesso remoto ao banco, a senha nova vai por arquivo .sql (09/12/2026):
 
 1. **No seu terminal** (não pelo Claude), na pasta do projeto: `npm run admin:sql-nova-senha`. Ele pergunta o usuário, mostra **uma única vez** a senha nova e grava `~/.methodus-local/exportacoes/administracao-nova-senha-<usuario>.sql`.
 2. Importar no phpMyAdmin do banco da **Administração**. Se o usuário não existir, a importação para na primeira instrução, com erro de "texto" nulo, sem mudar nada.
@@ -130,6 +131,7 @@ Testes em `tests/nova-senha.test.ts`, com importação instrução por instruç�
 
 ## Histórico de versões
 
+- **v1.3 — 09/12/2026:** quadro na lateral esquerda da página Empresas com o usuário conectado e o botão “Trocar Senha” (`POST /trocar-senha`, regra em `errosSenhaNova`, `src/administracao/regras.ts`); testes em `tests/administracao.test.ts`.
 - **v1.2 — 09/12/2026:** `admin:sql-nova-senha` (seção 5.2). Web App: o banco conecta com `ADMIN_DB_HOST=localhost` (pelo endereço do servidor do banco, a conexão chegava de fora e era recusada).
 - **v1.1 — 09/12/2026:** compilador nas dependências (o build falhava com `NODE_ENV=production`); Web App criado e no ar em `admin.methodus.inf.br`.
 - **v1 — 09/12/2026:** projeto separado do Methodus Site (servidor/LEIAME.md v6, seções 6, 7 e 7.1). Web App próprio em `admin.methodus.inf.br`; telas em `publico/`, com os links de volta apontando para `https://www.methodus.inf.br/`; custo do bcrypt da equipe em `src/administracao/regras.ts`.

@@ -653,3 +653,33 @@ dialog.janela-larga { width: min(700px, calc(100% - 32px)); }
   .empresas .col-licencas { display: none; }
   .filtros-admin { grid-template-columns: 1fr; }
 }
+/* Administração: quadro lateral com o usuário conectado */
+.painel-admin { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 24px; align-items: start; }
+.lateral-admin { position: sticky; top: 96px; }
+.cartao-usuario {
+  display: flex; flex-direction: column; gap: 2px;
+  background: #fff; border: 1px solid var(--linha); border-radius: 16px; padding: 20px 18px;
+  box-shadow: 0 2px 4px rgb(14 23 38 / 6%), 0 14px 34px rgb(14 23 38 / 10%);
+}
+.avatar-usuario {
+  width: 48px; height: 48px; border-radius: 50%; margin-bottom: 12px;
+  display: grid; place-items: center; background: var(--gradiente-marca); color: #fff;
+  font: 800 1.05rem var(--fonte-titulo);
+}
+.cartao-usuario .identidade { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.cartao-usuario .rotulo { font-size: .74rem; letter-spacing: .06em; text-transform: uppercase; color: var(--texto-suave); }
+.cartao-usuario strong { font-size: 1.02rem; overflow-wrap: anywhere; }
+.cartao-usuario .login { font-size: .86rem; color: var(--texto-suave); overflow-wrap: anywhere; }
+.cartao-usuario .botao { margin-top: 16px; width: 100%; min-height: 44px; border-radius: 12px; justify-content: center; }
+.cartao-usuario .botao svg { width: 18px; height: 18px; }
+.painel-conteudo .resumo-admin { grid-template-columns: repeat(3, 1fr); }
+@media (max-width: 1080px) {
+  .painel-admin { grid-template-columns: 1fr; }
+  .lateral-admin { position: static; }
+  .cartao-usuario { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 12px; }
+  .avatar-usuario { margin-bottom: 0; }
+  .cartao-usuario .botao { margin-top: 0; width: auto; margin-left: auto; }
+}
+@media (max-width: 640px) {
+  .painel-conteudo .resumo-admin { grid-template-columns: 1fr 1fr; }
+}

@@ -209,3 +209,19 @@ export function gerarSenhaEquipe(): string {
   const p = Array.from({ length: 4 }, () => PALAVRAS[randomInt(PALAVRAS.length)]);
   return `${p.join("-")}-${randomInt(10, 100)}`;
 }
+
+/** Senha escolhida pelo próprio usuário da equipe: de 10 a 200 caracteres. Uma frase curta é fácil de lembrar. */
+export const SENHA_MIN = 10;
+export const SENHA_MAX = 200;
+
+/** Confere a senha nova escolhida na troca de senha. Devolve as mensagens de erro (vazio = aceita). */
+export function errosSenhaNova(nova: string, usuario: string, atual: string): string[] {
+  const erros: string[] = [];
+  if (nova.length < SENHA_MIN) erros.push(`A senha nova precisa ter pelo menos ${SENHA_MIN} caracteres.`);
+  if (nova.length > SENHA_MAX) erros.push(`A senha nova pode ter no máximo ${SENHA_MAX} caracteres.`);
+  if (nova.trim() !== nova) erros.push("A senha nova não pode começar nem terminar com espaço.");
+  if (nova.toLowerCase().includes(usuario.toLowerCase())) erros.push("A senha nova não pode conter o seu usuário.");
+  if (nova === atual) erros.push("A senha nova precisa ser diferente da atual.");
+  if (/^(.)\1+$/.test(nova)) erros.push("A senha nova não pode ser um mesmo caractere repetido.");
+  return erros;
+}

@@ -9,6 +9,7 @@ import {
   cnpjValido,
   decifrarConexao,
   diasAtraso,
+  errosSenhaNova,
   gerarChaveLicenca,
   gerarSenhaEquipe,
   hojeISO,
@@ -58,6 +59,17 @@ describe("Administração: regras", () => {
   });
 });
 
+describe("Administração: senha escolhida pelo usuário", () => {
+  it("aceita uma frase fácil de lembrar e recusa as fracas", () => {
+    expect(errosSenhaNova("Casa azul na praia 7", "equipe", "Atual-Qualquer-1")).toEqual([]);
+    expect(errosSenhaNova("curta", "equipe", "x")).toEqual(["A senha nova precisa ter pelo menos 10 caracteres."]);
+    expect(errosSenhaNova("minha-Equipe-2026", "equipe", "x")).toContain("A senha nova não pode conter o seu usuário.");
+    expect(errosSenhaNova("Mesma-Senha-Antiga", "equipe", "Mesma-Senha-Antiga")).toContain("A senha nova precisa ser diferente da atual.");
+    expect(errosSenhaNova(" com espaço no início", "equipe", "x")).toContain("A senha nova não pode começar nem terminar com espaço.");
+    expect(errosSenhaNova("aaaaaaaaaaaa", "equipe", "x")).toContain("A senha nova não pode ser um mesmo caractere repetido.");
+  });
+});
+
 describe("Administração: sem banco configurado", () => {
   it("a API responde 503", async () => {
     const app = criarApp({ pastaPublica: ".", segredoSessao: SEGREDO, producao: false });
@@ -72,6 +84,7 @@ describe.skipIf(!configTeste || !process.env["CHAVE_CONEXOES_TEMPLOS"])("Adminis
   let pool: Pool;
   let instante = new Date("2026-12-06T15:00:00Z");
   let agente: ReturnType<typeof request.agent>;
+  let appTeste: ReturnType<typeof criarApp>;
   const SENHA = "senha-de-teste-da-equipe";
   const SENHA_BANCO = "senha-ficticia-do-banco";
   const ids: Record<string, number> = {};
@@ -91,6 +104,7 @@ describe.skipIf(!configTeste || !process.env["CHAVE_CONEXOES_TEMPLOS"])("Adminis
     const app = criarApp(
       { pastaPublica: ".", segredoSessao: SEGREDO, producao: false, admin },
     );
+    appTeste = app;
     agente = request.agent(app);
   });
 
@@ -203,6 +217,29 @@ describe.skipIf(!configTeste || !process.env["CHAVE_CONEXOES_TEMPLOS"])("Adminis
     const acoes = r.body.registros.map((x: { acao: string }) => x.acao);
     expect(acoes).toEqual(expect.arrayContaining(["entrar", "criar", "conexao", "ativar", "troca-plano", "bloqueio-automatico", "pagamento", "bloquear", "desbloquear", "nova-chave", "suporte"]));
     expect(JSON.stringify(r.body)).not.toContain(SENHA_BANCO);
+  });
+
+  it("troca a senha do usuário conectado", async () => {
+    const SENHA_NOVA = "Frase fictícia de teste 42";
+    expect((await request(appTeste).post(api("/trocar-senha")).send({ senhaAtual: SENHA, senhaNova: SENHA_NOVA })).status).toBe(401);
+    const errada = await agente.post(api("/trocar-senha")).send({ senhaAtual: "nao-e-a-atual", senhaNova: SENHA_NOVA });
+    expect(errada.status).toBe(400);
+    expect(errada.body.title).toBe("A senha atual não confere.");
+    const fraca = await agente.post(api("/trocar-senha")).send({ senhaAtual: SENHA, senhaNova: "curta" });
+    expect(fraca.status).toBe(400);
+    expect((await agente.post(api("/trocar-senha")).send({ senhaAtual: SENHA, senhaNova: SENHA_NOVA })).status).toBe(204);
+
+    const [u] = await pool.query<RowDataPacket[]>("SELECT senha_hash FROM admin_usuarios WHERE usuario = ?", ["equipe"]);
+    const hash = String(u[0]?.["senha_hash"]);
+    expect(hash).toMatch(/^\$2[aby]\$12\$/);
+    expect(bcrypt.compareSync(SENHA_NOVA, hash)).toBe(true);
+    expect(bcrypt.compareSync(SENHA, hash)).toBe(false);
+
+    const outro = request.agent(appTeste);
+    expect((await outro.post(api("/entrar")).send({ usuario: "equipe", senha: SENHA_NOVA })).status).toBe(200);
+    const r = await agente.get(api("/registros"));
+    expect(r.body.registros.map((x: { acao: string }) => x.acao)).toContain("trocar-senha");
+    expect(JSON.stringify(r.body)).not.toContain(SENHA_NOVA);
   });
 
   it("sair apaga a sessão", async () => {

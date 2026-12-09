@@ -49,7 +49,23 @@
     </section>
 
     <section class="sobe">
-      <div class="container">
+      <div class="container painel-admin">
+        <aside class="lateral-admin" aria-label="Usuário conectado">
+          <div class="cartao-usuario">
+            <span class="avatar-usuario" id="usuario-iniciais" aria-hidden="true">—</span>
+            <div class="identidade">
+              <span class="rotulo">Conectado como</span>
+              <strong id="usuario-nome">—</strong>
+              <span class="login" id="usuario-login"></span>
+            </div>
+            <button id="botao-trocar-senha" class="botao botao-claro" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+              Trocar Senha
+            </button>
+          </div>
+        </aside>
+
+        <div class="painel-conteudo">
         <div class="resumo-admin" aria-label="Resumo">
           <div><b id="n-total">—</b><span>empresas</span></div>
           <div><b id="n-ativas">—</b><span>ativas</span></div>
@@ -130,6 +146,7 @@
         <div class="registro-admin">
           <h3>Últimas ações da equipe</h3>
           <ol id="registro"></ol>
+        </div>
         </div>
       </div>
     </section>
@@ -319,6 +336,52 @@
       <div class="rodape-janela">
         <button class="botao botao-claro" type="button" data-fechar>Cancelar</button>
         <button class="botao botao-primario" type="submit" id="botao-secretario">Criar Secretário</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Trocar a senha do usuário conectado -->
+  <dialog id="janela-trocar-senha" class="janela" aria-labelledby="titulo-janela-trocar-senha">
+    <form method="dialog" id="form-trocar-senha" novalidate>
+      <h2 id="titulo-janela-trocar-senha">Trocar Senha</h2>
+      <p class="subtitulo">Escolha uma senha fácil de lembrar e difícil de adivinhar. Uma frase curta funciona bem, por exemplo três ou quatro palavras com um número.</p>
+      <input id="t-usuario" type="text" autocomplete="username" hidden readonly>
+      <div class="grade">
+        <div class="inteiro">
+          <div class="campo">
+            <label for="t-atual">Senha Atual</label>
+            <div class="campo-senha">
+              <input id="t-atual" type="password" required maxlength="200" autocomplete="current-password">
+              <button class="ver-senha" type="button" aria-label="Mostrar senha" aria-pressed="false" aria-controls="t-atual">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="campo">
+          <label for="t-nova">Senha Nova</label>
+          <div class="campo-senha">
+            <input id="t-nova" type="password" required maxlength="200" autocomplete="new-password">
+            <button class="ver-senha" type="button" aria-label="Mostrar senha" aria-pressed="false" aria-controls="t-nova">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+          <p class="dica">Pelo menos 10 caracteres, sem o seu usuário.</p>
+        </div>
+        <div class="campo">
+          <label for="t-confirma">Confirme a Senha Nova</label>
+          <div class="campo-senha">
+            <input id="t-confirma" type="password" required maxlength="200" autocomplete="new-password">
+            <button class="ver-senha" type="button" aria-label="Mostrar senha" aria-pressed="false" aria-controls="t-confirma">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+      <div id="erro-trocar-senha" class="alerta alerta-erro" role="alert" hidden></div>
+      <div class="rodape-janela">
+        <button class="botao botao-claro" type="button" data-fechar>Cancelar</button>
+        <button class="botao botao-primario" type="submit" id="salvar-senha">Trocar Senha</button>
       </div>
     </form>
   </dialog>
