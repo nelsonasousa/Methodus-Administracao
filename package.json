@@ -16,6 +16,7 @@
     "admin:usuario": "tsx --env-file=.env src/administracao/cli.ts criar-usuario",
     "admin:rotina": "tsx --env-file=.env src/administracao/cli.ts rotina-diaria",
     "admin:sql-implantacao": "tsx src/administracao/cli-implantacao.ts",
+    "admin:sql-nova-senha": "tsx src/administracao/cli-nova-senha.ts",
     "test": "vitest run",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },

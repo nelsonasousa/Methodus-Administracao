@@ -1,6 +1,6 @@
 # Administração Methodus (Node.js + TypeScript)
 
-Versão v1.1 · 09/12/2026
+Versão v1.2 · 09/12/2026
 
 Web App da **Administração Methodus** em `admin.methodus.inf.br`, no plano Premium da Hostinger: a equipe da Methodus gerencia as empresas que contratam os aplicativos (Factoring, Gerente, Templos), e os aplicativos web leem dela a situação e a conexão do banco de cada cliente.
 
@@ -27,6 +27,7 @@ Separada do projeto **Methodus Site** em 09/12/2026 (decisão do usuário): o si
 | `npm run admin:usuario` | Cria um usuário da equipe |
 | `npm run admin:rotina` | Rotina diária (bloqueio automático por atraso) |
 | `npm run admin:sql-implantacao` | Gera o .sql dos primeiros cadastros (seção 5.1). Rodar **no seu terminal** |
+| `npm run admin:sql-nova-senha` | Gera uma senha nova para um usuário da equipe e o .sql para o phpMyAdmin (seção 5.2). Rodar **no seu terminal** |
 
 Na máquina, a Administração usa o MariaDB local (`ADMIN_DB_NOME`), e os testes usam outro banco local (`ADMIN_TESTE_DB_NOME`), apagado a cada execução.
 
@@ -38,7 +39,7 @@ Modelo em `.env.exemplo`. Os valores reais ficam só no `.env` da máquina (igno
 |----------|----------|
 | `NODE_ENV=production` | Cookie Secure (só HTTPS) |
 | `SESSAO_SEGREDO` | Assina o cookie da equipe (32+ caracteres). Sem ele, as sessões caem a cada reinício |
-| `ADMIN_DB_*` | Banco da Administração. Sem elas, `/administracao/api` responde 503 |
+| `ADMIN_DB_*` | Banco da Administração. Sem elas, `/administracao/api` responde 503. Na hospedagem, `ADMIN_DB_HOST=localhost` |
 | `CHAVE_CONEXOES_TEMPLOS` | A mesma `CHAVE_CONEXOES` do Web App do Templos |
 | `TOKEN_LEITURA_TEMPLOS` | O mesmo `ADMIN_API_TOKEN` do Templos |
 | `TEMPLOS_API_URL`, `TEMPLOS_API_TOKEN` | `https://templos.methodus.inf.br/api/v1` e o mesmo `TOKEN_ADMINISTRACAO` do Templos (botão "Primeiro Secretário") |
@@ -116,7 +117,19 @@ Enquanto as telas da Administração não estavam publicadas, o primeiro usuári
 
 **Regras** (`src/administracao/implantacao.ts`): as mesmas conferências das telas (CNPJ, código, plano, vencimento, conexão); o arquivo leva só o hash bcrypt da senha e a conexão cifrada (AES-256-GCM, o mesmo formato que o Templos decifra); grava os mesmos registros de ações; pode ser importado de novo sem duplicar, e um arquivo novo troca a conexão. Se o CNPJ já estiver em outra igreja do Templos, a importação para com erro, sem gravar a conexão no lugar errado. Testes em `tests/implantacao.test.ts`, com dados fictícios e importação instrução por instrução, como o phpMyAdmin.
 
+### 5.2 Nova senha de um usuário da equipe
+
+Sem acesso remoto ao banco e sem troca de senha pela tela, a senha nova vai por arquivo .sql (09/12/2026):
+
+1. **No seu terminal** (não pelo Claude), na pasta do projeto: `npm run admin:sql-nova-senha`. Ele pergunta o usuário, mostra **uma única vez** a senha nova e grava `~/.methodus-local/exportacoes/administracao-nova-senha-<usuario>.sql`.
+2. Importar no phpMyAdmin do banco da **Administração**. Se o usuário não existir, a importação para na primeira instrução, com erro de "texto" nulo, sem mudar nada.
+3. O arquivo grava só o hash bcrypt, apaga as tentativas erradas dos últimos 15 minutos (libera a entrada bloqueada) e registra a ação sem a senha. Não muda o campo "ativo".
+4. Entrar com a senha nova e **apagar o arquivo**.
+
+Testes em `tests/nova-senha.test.ts`, com importação instrução por instrução, como o phpMyAdmin.
+
 ## Histórico de versões
 
+- **v1.2 — 09/12/2026:** `admin:sql-nova-senha` (seção 5.2). Web App: o banco conecta com `ADMIN_DB_HOST=localhost` (pelo endereço do servidor do banco, a conexão chegava de fora e era recusada).
 - **v1.1 — 09/12/2026:** compilador nas dependências (o build falhava com `NODE_ENV=production`); Web App criado e no ar em `admin.methodus.inf.br`.
 - **v1 — 09/12/2026:** projeto separado do Methodus Site (servidor/LEIAME.md v6, seções 6, 7 e 7.1). Web App próprio em `admin.methodus.inf.br`; telas em `publico/`, com os links de volta apontando para `https://www.methodus.inf.br/`; custo do bcrypt da equipe em `src/administracao/regras.ts`.
