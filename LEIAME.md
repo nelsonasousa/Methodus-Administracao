@@ -1,6 +1,6 @@
 # Administração Methodus (Node.js + TypeScript)
 
-Versão v1 · 09/12/2026
+Versão v1.1 · 09/12/2026
 
 Web App da **Administração Methodus** em `admin.methodus.inf.br`, no plano Premium da Hostinger: a equipe da Methodus gerencia as empresas que contratam os aplicativos (Factoring, Gerente, Templos), e os aplicativos web leem dela a situação e a conexão do banco de cada cliente.
 
@@ -27,6 +27,8 @@ Separada do projeto **Methodus Site** em 09/12/2026 (decisão do usuário): o si
 | `npm run admin:usuario` | Cria um usuário da equipe |
 | `npm run admin:rotina` | Rotina diária (bloqueio automático por atraso) |
 | `npm run admin:sql-implantacao` | Gera o .sql dos primeiros cadastros (seção 5.1). Rodar **no seu terminal** |
+
+Na máquina, a Administração usa o MariaDB local (`ADMIN_DB_NOME`), e os testes usam outro banco local (`ADMIN_TESTE_DB_NOME`), apagado a cada execução.
 
 ## 2. Variáveis de ambiente
 
@@ -77,7 +79,7 @@ Contrato das telas e regras: `publico/administracao/LEIAME.md`. Banco: `banco/00
 
 ## 4. Publicação no Web App da Hostinger
 
-**Regras da hospedagem** (aprendidas no Templos em 08/12/2026): a Hostinger carrega o arquivo de entrada com `require()`, então **nunca** usar `await` no topo do módulo de entrada (o Web App não sobe e a hospedagem mostra só "503"); uma variável errada nunca pode derrubar o servidor.
+**Regras da hospedagem** (aprendidas no Templos em 08/12/2026): a Hostinger carrega o arquivo de entrada com `require()`, então **nunca** usar `await` no topo do módulo de entrada (o Web App não sobe e a hospedagem mostra só "503"); uma variável errada nunca pode derrubar o servidor. Com `NODE_ENV=production`, o `npm install` da hospedagem pula as dependências de desenvolvimento: o que a compilação usa (`typescript`, `@types/node`, `@types/express`) fica em `dependencies` (09/12/2026). Se o log mostrar `Build command: none`, preencher `npm run build` (aconteceu no Templos e aqui).
 
 1. No GitHub, o repositório privado `Methodus-Administracao` (branch `main`). Cada push na main reimplanta.
 2. No hPanel, criar o Web App Node.js no subdomínio `admin.methodus.inf.br`, pelo GitHub:
@@ -116,4 +118,5 @@ Enquanto as telas da Administração não estavam publicadas, o primeiro usuári
 
 ## Histórico de versões
 
+- **v1.1 — 09/12/2026:** compilador nas dependências (o build falhava com `NODE_ENV=production`); Web App criado e no ar em `admin.methodus.inf.br`.
 - **v1 — 09/12/2026:** projeto separado do Methodus Site (servidor/LEIAME.md v6, seções 6, 7 e 7.1). Web App próprio em `admin.methodus.inf.br`; telas em `publico/`, com os links de volta apontando para `https://www.methodus.inf.br/`; custo do bcrypt da equipe em `src/administracao/regras.ts`.
